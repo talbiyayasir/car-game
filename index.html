@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Car Game</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #111;
+    }
+    #gameArea {
+      width: 400px;
+      height: 600px;
+      background: #333;
+      margin: auto;
+      position: relative;
+      border: 3px solid #fff;
+      overflow: hidden;
+      top: 20px;
+    }
+
+    .car {
+      width: 50px;
+      height: 100px;
+      background: red;
+      position: absolute;
+      bottom: 20px;
+      left: 175px;
+      border-radius: 10px;
+    }
+
+    .enemy {
+      width: 50px;
+      height: 100px;
+      background: yellow;
+      position: absolute;
+      top: -120px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="gameArea">
+    <div class="car" id="player"></div>
+  </div>
+
+  <script>
+    const gameArea = document.getElementById("gameArea");
+    const player = document.getElementById("player");
+    let playerX = 175;
+    let speed = 5;
+    let enemies = [];
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" && playerX > 0) {
+        playerX -= 20;
+      }
+      if (e.key === "ArrowRight" && playerX < 350) {
+        playerX += 20;
+      }
+      player.style.left = playerX + "px";
+    });
+
+    function createEnemy() {
+      const enemy = document.createElement("div");
+      enemy.classList.add("enemy");
+      enemy.style.left = Math.floor(Math.random() * 350) + "px";
+      gameArea.appendChild(enemy);
+      enemies.push(enemy);
+    }
+
+    function moveEnemies() {
+      enemies.forEach((enemy, index) => {
+        let topPos = parseInt(enemy.style.top || -120);
+        enemy.style.top = topPos + speed + "px";
+
+        if (topPos > 650) {
+          enemy.remove();
+          enemies.splice(index, 1);
+        }
+
+        // Collision detection
+        const pRect = player.getBoundingClientRect();
+        const eRect = enemy.getBoundingClientRect();
+        if (
+          !(pRect.right < eRect.left ||
+            pRect.left > eRect.right ||
+            pRect.bottom < eRect.top ||
+            pRect.top > eRect.bottom)
+        ) {
+          alert("Game Over!");
+          window.location.reload();
+        }
+      });
+    }
+
+    setInterval(createEnemy, 1500);
+    setInterval(moveEnemies, 20);
+    
+  </script>
+</body>
+</html>
